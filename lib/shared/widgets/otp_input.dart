@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app/theme/app_colors.dart';
 
-/// 6 cases OTP avec auto-focus et validation automatique au 6ème chiffre.
-/// Les cases s'adaptent à la largeur disponible pour rester visibles sur mobile.
-/// Les chiffres saisis sont conservés en cas d'erreur pour permettre la correction.
+/// Code à 6 chiffres.
+///
+/// Un seul champ de saisie (invisible) couvre les six cases : la saisie est
+/// fiable sur mobile comme sur le web, et les cases affichent les chiffres
+/// au fur et à mesure. Toucher une case ouvre le clavier.
 class OtpInput extends StatefulWidget {
-  /// Appelé dès que le 6ème chiffre est saisi (auto-soumission).
+  /// Appelé quand les 6 chiffres sont saisis.
   final void Function(String code) onCompleted;
 
-  /// Appelé à chaque frappe, avec le code partiel — utile pour activer/
-  /// désactiver un bouton "Vérifier" explicite sans auto-soumission.
+  /// Appelé à chaque frappe, avec le code partiel.
   final ValueChanged<String>? onChanged;
 
   final bool hasError;
@@ -28,9 +29,10 @@ class OtpInput extends StatefulWidget {
 
 class _OtpInputState extends State<OtpInput>
     with SingleTickerProviderStateMixin {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  static const _longueur = 6;
+
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focus = FocusNode();
   late AnimationController _shakeController;
 
   @override
@@ -40,6 +42,10 @@ class _OtpInputState extends State<OtpInput>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
+    _focus.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   @override
@@ -52,33 +58,36 @@ class _OtpInputState extends State<OtpInput>
 
   @override
   void dispose() {
-    for (final c in _controllers) {
-      c.dispose();
-    }
-    for (final f in _focusNodes) {
-      f.dispose();
-    }
+    _controller.dispose();
+    _focus.dispose();
     _shakeController.dispose();
     super.dispose();
   }
 
-  void _onChanged(int index, String value) {
-    if (value.isNotEmpty && index < 5) {
-      _focusNodes[index + 1].requestFocus();
+  void _onTextChanged(String valeur) {
+    // Chiffres seulement, 6 au maximum.
+    var code = valeur.replaceAll(RegExp(r'[^0-9]'), '');
+    if (code.length > _longueur) code = code.substring(0, _longueur);
+    if (code != _controller.text) {
+      _controller.value = TextEditingValue(
+        text: code,
+        selection: TextSelection.collapsed(offset: code.length),
+      );
     }
-    if (value.isEmpty && index > 0) {
-      _focusNodes[index - 1].requestFocus();
-    }
-    final code = _controllers.map((c) => c.text).join();
+    setState(() {});
     widget.onChanged?.call(code);
-    if (code.length == 6) {
-      FocusScope.of(context).unfocus();
+    if (code.length == _longueur) {
+      _focus.unfocus();
       widget.onCompleted(code);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final chiffres = _controller.text;
+    final indexActif =
+        chiffres.length < _longueur ? chiffres.length : _longueur - 1;
+
     return AnimatedBuilder(
       animation: _shakeController,
       builder: (context, child) {
@@ -87,57 +96,78 @@ class _OtpInputState extends State<OtpInput>
             t == 0 ? 0.0 : (8 * (1 - t)) * ((t * 20).floor() % 2 == 0 ? 1 : -1);
         return Transform.translate(offset: Offset(offset, 0), child: child);
       },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          const gap = 8.0;
-          final boxWidth = (constraints.maxWidth - (gap * 5)) / 6;
-
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(6, (index) {
-              return SizedBox(
-                width: boxWidth,
-                height: 56,
-                child: TextField(
-                  controller: _controllers[index],
-                  focusNode: _focusNodes[index],
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  maxLength: 1,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  decoration: InputDecoration(
-                    counterText: '',
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: widget.hasError
-                            ? AppColors.errorRed
-                            : AppColors.borderNeutral,
-                        width: 2,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _focus.requestFocus(),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const espace = 8.0;
+                final largeur = (constraints.maxWidth - espace * 5) / 6;
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(_longueur, (i) {
+                    final caractere = i < chiffres.length ? chiffres[i] : '';
+                    final actif = _focus.hasFocus && i == indexActif;
+                    final bordure = widget.hasError
+                        ? AppColors.errorRed
+                        : actif
+                            ? AppColors.primaryBlue
+                            : AppColors.borderNeutral;
+                    return Container(
+                      width: largeur,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: bordure,
+                          width: actif ? 2.5 : 2,
+                        ),
                       ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                        color: AppColors.primaryBlue,
-                        width: 2,
+                      child: Text(
+                        caractere,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                  ),
-                  onChanged: (value) => _onChanged(index, value),
+                    );
+                  }),
+                );
+              },
+            ),
+            // Champ réel : transparent, par-dessus les cases, il reçoit la saisie.
+            Positioned.fill(
+              child: TextField(
+                controller: _controller,
+                focusNode: _focus,
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(_longueur),
+                ],
+                showCursor: false,
+                cursorColor: Colors.transparent,
+                style: const TextStyle(color: Colors.transparent, fontSize: 1),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  counterText: '',
+                  contentPadding: EdgeInsets.zero,
                 ),
-              );
-            }),
-          );
-        },
+                onChanged: _onTextChanged,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

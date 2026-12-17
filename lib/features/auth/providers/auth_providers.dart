@@ -15,6 +15,7 @@ import '../models/send_otp_response.dart';
 import '../models/verify_otp_request.dart';
 import '../models/verify_otp_response.dart';
 import '../services/auth_service.dart';
+import 'user_data_reset.dart';
 
 // ---- dépendances ----
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
@@ -159,6 +160,8 @@ class RegisterNotifier extends Notifier<AsyncValue<AuthResponse?>> {
             userId: auth.userId,
             profileType: auth.profileType.apiValue,
           );
+      // Nouvelle session : on repart de données fraîches
+      resetUserData(ref);
       return auth;
     });
   }
@@ -193,6 +196,8 @@ class LoginNotifier extends Notifier<AsyncValue<AuthResponse?>> {
             userId: auth.userId,
             profileType: auth.profileType.apiValue,
           );
+      // Nouvelle session : on repart de données fraîches
+      resetUserData(ref);
       return auth;
     });
   }

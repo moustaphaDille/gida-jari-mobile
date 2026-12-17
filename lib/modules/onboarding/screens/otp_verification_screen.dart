@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../shared/models/user_profile.dart';
 import '../../../shared/widgets/gj_auth_scaffold.dart';
 import '../../../shared/widgets/otp_input.dart';
+import '../../../shared/widgets/app_snackbar.dart';
 
 /// Étape 4 — Saisie du code OTP.
 /// Le backend envoie un code à 6 chiffres.
@@ -59,12 +60,6 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     super.dispose();
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   void _onCodeChanged(String code) {
     setState(() {
       _code = code;
@@ -110,7 +105,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     }
 
     // Autre erreur (réseau, session…) : on affiche le message du backend.
-    _showSnack(errorMessage(error));
+    AppSnackbar.error(context, errorMessage(error));
   }
 
   // OtpInput.onCompleted exige un callback, mais conformément à la maquette
@@ -125,18 +120,19 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
     final result = ref.read(sendOtpProvider);
     if (result.hasError) {
-      _showSnack(errorMessage(result.error!));
+      AppSnackbar.error(context, errorMessage(result.error!));
       return;
     }
 
     _startTimer();
-    _showSnack('Un nouveau code a été envoyé.');
+    AppSnackbar.success(context, 'Un nouveau code a été envoyé.');
   }
 
   void _goToRegistration() {
     final verified = ref.read(verifyOtpProvider).value;
     if (verified == null || verified.temporaryToken.trim().isEmpty) {
-      _showSnack('La vérification du code a échoué. Recommencez.');
+      AppSnackbar.error(
+          context, 'La vérification du code a échoué. Recommencez.');
       return;
     }
 

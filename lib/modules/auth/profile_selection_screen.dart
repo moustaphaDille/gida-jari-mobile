@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/routing/app_router.dart';
@@ -124,6 +125,7 @@ class _ProfileCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final bool selected;
+  final bool horizontal;
   final VoidCallback onTap;
 
   const _ProfileCard({
@@ -133,6 +135,7 @@ class _ProfileCard extends StatelessWidget {
     required this.color,
     required this.selected,
     required this.onTap,
+    this.horizontal = false,
   });
 
   @override

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gida_jari_mobile/modules/onboarding/screens/otp_send_screen.dart';
-import 'package:gida_jari_mobile/modules/partner/screens/entreprise_dashboard_screen.dart';
+import 'package:gida_jari_mobile/modules/partner/btp/btp_screens.dart';
+import 'package:gida_jari_mobile/modules/partner/ong/ong_screens.dart';
+import 'package:gida_jari_mobile/modules/partner/fournisseur/fournisseur_screens.dart';
 import 'package:gida_jari_mobile/modules/partner/screens/professional_dashboard_screen.dart';
 import 'package:gida_jari_mobile/modules/partner/screens/partner_dashboard_screen.dart';
 import '../../shared/models/user_profile.dart';
@@ -17,6 +19,9 @@ import '../../modules/onboarding/screens/otp_verification_screen.dart';
 import '../../modules/client/screens/client_dashboard_screen.dart';
 import '../../modules/client/screens/create_project_screen.dart';
 import '../../modules/client/screens/open_projects_screen.dart';
+import '../../modules/client/screens/notifications_screen.dart';
+import '../../modules/client/screens/proposals_screen.dart';
+import '../../modules/client/screens/prestataire_search_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -38,10 +43,15 @@ class AppRoutes {
   static const createProject = '/client/projects/create';
   static const openProjects = '/projects/open';
   static const projectDetails = '/projects/detail';
+  static const notifications = '/notifications';
+  static const proposals = '/client/proposals';
+  static const prestataireSearch = '/client/professionals';
   static const artisanDashboard = '/artisan/dashboard';
   static const architecteDashboard = '/architecte/dashboard';
   static const professionalDashboard = '/professional/dashboard';
   static const entrepriseDashboard = '/entreprise/dashboard';
+  static const ongDashboard = '/ong/dashboard';
+  static const fournisseurDashboard = '/fournisseur/dashboard';
 
   /// Destination provisoire pour Entreprise BTP / Fournisseur / ONG en
   /// attendant leurs dashboards dédiés.
@@ -90,7 +100,13 @@ class AppRouter {
         return _page(const ProfessionalDashboardScreen());
 
       case AppRoutes.entrepriseDashboard:
-        return _page(const EntrepriseDashboardScreen());
+        return _page(const BtpShellScreen());
+
+      case AppRoutes.ongDashboard:
+        return _page(const OngShellScreen());
+
+      case AppRoutes.fournisseurDashboard:
+        return _page(const FournisseurShellScreen());
 
       case AppRoutes.contactVerification:
         final profileType = settings.arguments as ProfileType;
@@ -113,6 +129,15 @@ class AppRouter {
 
       case AppRoutes.openProjects:
         return _page(const OpenProjectsScreen());
+
+      case AppRoutes.notifications:
+        return _page(const NotificationsScreen());
+
+      case AppRoutes.proposals:
+        return _page(const ProposalsScreen());
+
+      case AppRoutes.prestataireSearch:
+        return _page(const PrestataireSearchScreen());
 
       case AppRoutes.projectDetails:
         final projectId = settings.arguments as String;

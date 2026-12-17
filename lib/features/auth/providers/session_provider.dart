@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth_providers.dart';
+import 'user_data_reset.dart';
 
 class SessionNotifier extends AsyncNotifier<bool> {
   // Au démarrage : connecté = on a un refresh token en stockage
@@ -12,6 +13,7 @@ class SessionNotifier extends AsyncNotifier<bool> {
 
   Future<void> logout() async {
     await ref.read(tokenStorageProvider).clear();
+    resetUserData(ref);
     state = const AsyncData(false);
   }
 }

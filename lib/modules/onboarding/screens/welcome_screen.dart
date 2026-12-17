@@ -18,7 +18,6 @@ const _languages = [
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
-
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
@@ -214,7 +213,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Commencer',
+                  'S\'inscrire',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -235,7 +234,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             ),
             icon: const Icon(Icons.login_rounded, size: 20),
             label: const Text(
-              "J'ai déjà un compte",
+              "Se connecter",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             style: OutlinedButton.styleFrom(
@@ -284,11 +283,8 @@ class _LanguageSelector extends StatelessWidget {
                 child: Text(
                   lang.label,
                   style: TextStyle(
-                    fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.w400,
-                    color: isSelected
-                        ? AppColors.primaryBlue
-                        : Colors.black87,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected ? AppColors.primaryBlue : Colors.black87,
                   ),
                 ),
               ),

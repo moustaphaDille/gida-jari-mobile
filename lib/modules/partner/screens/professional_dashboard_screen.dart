@@ -7,7 +7,14 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../shared/widgets/settings_view.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/utils/json_utils.dart';
+import '../../../features/partner/providers/partner_providers.dart';
+import '../../client/providers/client_project_provider.dart';
+import '../../client/screens/notifications_screen.dart';
 import '../../client/screens/open_projects_screen.dart';
+import '../../client/screens/project_detail_screen.dart';
+import '../messagerie/messagerie_screens.dart';
 
 class ProfessionalDashboardScreen extends ConsumerStatefulWidget {
   const ProfessionalDashboardScreen({super.key});
@@ -32,7 +39,7 @@ class _ProfessionalDashboardScreenState
           children: [
             _buildHome(),
             const OpenProjectsView(),
-            _buildMessages(),
+            const MessagerieListePage(),
             const SettingsScreen(),
           ],
         ),
@@ -101,21 +108,7 @@ class _ProfessionalDashboardScreenState
                   onPressed: () => setState(() => _currentIndex = 1),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                _buildMissionCard(
-                  icon: Icons.home_work_outlined,
-                  title: 'Construction d’une villa',
-                  location: 'Niamey • Yantala',
-                  budget: '250 000 FCFA',
-                  category: 'Maçonnerie',
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _buildMissionCard(
-                  icon: Icons.handyman_outlined,
-                  title: 'Rénovation d’une maison',
-                  location: 'Niamey • Plateau',
-                  budget: '150 000 FCFA',
-                  category: 'Rénovation',
-                ),
+                ..._buildOpportunities(),
                 const SizedBox(height: AppSpacing.lg),
                 _buildSectionHeader(
                   title: 'Votre activité',
@@ -141,6 +134,9 @@ class _ProfessionalDashboardScreenState
   // ===========================================================================
 
   Widget _buildHeader() {
+    final compte = ref.watch(compteProvider).asData?.value;
+    final unread = compte?.unreadNotifications ?? 0;
+    final first = compte?.firstName ?? '';
     return Row(
       children: [
         Container(
@@ -150,31 +146,39 @@ class _ProfessionalDashboardScreenState
             color: AppColors.primaryBlue.withValues(alpha: 0.10),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.person_rounded,
-            color: AppColors.primaryBlue,
-          ),
+          child: const Icon(Icons.person_rounded, color: AppColors.primaryBlue),
         ),
         const SizedBox(width: AppSpacing.md),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Bonjour, Moussa 👋',
+                first.isEmpty ? 'Bonjour' : 'Bonjour, $first',
                 style: AppTextStyles.h2,
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
-                'Professionnel indépendant',
+                compte?.profileType == 'INGENIEUR_ARCHITECTE'
+                    ? 'Architecte / Ingénieur'
+                    : 'Artisan',
                 style: AppTextStyles.caption,
               ),
             ],
           ),
         ),
         IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.notifications_none_rounded),
+          onPressed: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+            );
+            ref.invalidate(compteProvider);
+          },
+          icon: Badge(
+            isLabelVisible: unread > 0,
+            label: Text('$unread'),
+            child: const Icon(Icons.notifications_none_rounded),
+          ),
         ),
       ],
     );
@@ -213,9 +217,8 @@ class _ProfessionalDashboardScreenState
               _isAvailable
                   ? Icons.check_circle_outline_rounded
                   : Icons.pause_circle_outline_rounded,
-              color: _isAvailable
-                  ? AppColors.successGreen
-                  : Colors.grey.shade700,
+              color:
+                  _isAvailable ? AppColors.successGreen : Colors.grey.shade700,
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -253,62 +256,62 @@ class _ProfessionalDashboardScreenState
   // ===========================================================================
 
   Widget _buildProfileScore() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.borderNeutral),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            height: 72,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CircularProgressIndicator(
-                  value: 0.85,
-                  strokeWidth: 7,
-                  backgroundColor:
-                      AppColors.primaryBlue.withValues(alpha: 0.10),
-                  valueColor: const AlwaysStoppedAnimation(
-                    AppColors.primaryBlue,
+    final compte = ref.watch(compteProvider).asData?.value;
+    final score = (compte?.profileScore ?? 0).clamp(0, 100).toDouble();
+    final pct = score.round();
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      onTap: () => Navigator.of(context).pushNamed(AppRoutes.completeProfile),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.borderNeutral),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 72,
+              height: 72,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: score / 100,
+                    strokeWidth: 7,
+                    backgroundColor:
+                        AppColors.primaryBlue.withValues(alpha: 0.10),
+                    valueColor:
+                        const AlwaysStoppedAnimation(AppColors.primaryBlue),
                   ),
-                ),
-                const Text(
-                  '85%',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                  Text(
+                    '$pct%',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Profil complété à 85 %',
-                  style: AppTextStyles.labelStrong,
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Ajoutez vos réalisations pour améliorer votre visibilité auprès des clients.',
-                  style: AppTextStyles.caption,
-                ),
-              ],
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Profil complété à $pct %',
+                      style: AppTextStyles.labelStrong),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Complétez votre profil et votre vérification pour gagner la confiance des clients.',
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.primaryBlue,
-          ),
-        ],
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.primaryBlue),
+          ],
+        ),
       ),
     );
   }
@@ -318,20 +321,26 @@ class _ProfessionalDashboardScreenState
   // ===========================================================================
 
   Widget _buildStatistics() {
+    final missions = ref.watch(proMissionsProvider).asData?.value;
+    final rating = ref.watch(proRatingProvider).asData?.value;
+    final done = missions?.where((m) => m.escrow?.status == 'COMPLETED').length;
+    final active = missions == null ? null : missions.length - (done ?? 0);
     return Row(
       children: [
         Expanded(
           child: _StatCard(
             icon: Icons.assignment_rounded,
-            value: '12',
-            label: 'Missions',
+            value: active == null ? '–' : '$active',
+            label: 'En cours',
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _StatCard(
             icon: Icons.star_rounded,
-            value: '4.8',
+            value: (rating == null || rating.count == 0)
+                ? '–'
+                : rating.average.toStringAsFixed(1),
             label: 'Note',
           ),
         ),
@@ -339,11 +348,54 @@ class _ProfessionalDashboardScreenState
         Expanded(
           child: _StatCard(
             icon: Icons.check_circle_outline_rounded,
-            value: '28',
+            value: done == null ? '–' : '$done',
             label: 'Terminées',
           ),
         ),
       ],
+    );
+  }
+
+  /// Vrais projets publiés (`/api/projets/ouverts`), les plus récents.
+  List<Widget> _buildOpportunities() {
+    final open = ref.watch(openProjectsProvider);
+    return open.when(
+      loading: () => const [
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ],
+      error: (e, _) => [
+        Text(errorMessage(e), style: AppTextStyles.caption),
+        TextButton(
+          onPressed: () => ref.invalidate(openProjectsProvider),
+          child: const Text('Réessayer'),
+        ),
+      ],
+      data: (items) {
+        if (items.isEmpty) {
+          return const [
+            Text('Aucun projet ouvert pour le moment.',
+                style: AppTextStyles.caption),
+          ];
+        }
+        return [
+          for (final p in items.take(3)) ...[
+            _buildMissionCard(
+              icon: Icons.home_work_outlined,
+              title: p.title,
+              location: p.location,
+              budget: p.budgetFcfa > 0 ? formatFcfa(p.budgetFcfa) : '',
+              category: p.type.isEmpty ? 'Projet' : p.type,
+              onView: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ProjectDetailScreen(projectId: p.id),
+              )),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ];
+      },
     );
   }
 
@@ -416,6 +468,7 @@ class _ProfessionalDashboardScreenState
     required String location,
     required String budget,
     required String category,
+    VoidCallback? onView,
   }) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -490,7 +543,7 @@ class _ProfessionalDashboardScreenState
               ),
               const Spacer(),
               TextButton(
-                onPressed: () {},
+                onPressed: onView,
                 child: const Text('Voir'),
               ),
             ],
@@ -503,84 +556,6 @@ class _ProfessionalDashboardScreenState
   // ===========================================================================
   // MESSAGES
   // ===========================================================================
-
-  Widget _buildMessages() {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        const Text(
-          'Messages',
-          style: AppTextStyles.h1,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _buildMessageTile(
-          name: 'Abdou Ibrahim',
-          message: 'Bonjour, êtes-vous disponible pour...',
-          time: '10:32',
-          unread: true,
-        ),
-        _buildMessageTile(
-          name: 'Mariam Construction',
-          message: 'Merci pour votre devis.',
-          time: 'Hier',
-          unread: false,
-        ),
-        _buildMessageTile(
-          name: 'Issoufou',
-          message: 'Pouvez-vous passer demain ?',
-          time: 'Lun.',
-          unread: false,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMessageTile({
-    required String name,
-    required String message,
-    required String time,
-    required bool unread,
-  }) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 6),
-      leading: CircleAvatar(
-        backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.10),
-        child: const Icon(
-          Icons.person_outline_rounded,
-          color: AppColors.primaryBlue,
-        ),
-      ),
-      title: Text(
-        name,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        message,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            time,
-            style: AppTextStyles.caption,
-          ),
-          if (unread) ...[
-            const SizedBox(height: 5),
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryBlue,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 
   // ===========================================================================
   // PROFIL
@@ -601,6 +576,7 @@ class _ProfessionalDashboardScreenState
   // ===========================================================================
 
   Widget _buildActivityCard() {
+    final notifs = ref.watch(notificationsProvider);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -608,29 +584,29 @@ class _ProfessionalDashboardScreenState
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.borderNeutral),
       ),
-      child: const Column(
-        children: [
-          _ActivityRow(
-            icon: Icons.check_circle_outline_rounded,
-            title: 'Mission terminée',
-            subtitle: 'Rénovation maison',
-            time: 'Aujourd’hui',
-          ),
-          Divider(),
-          _ActivityRow(
-            icon: Icons.star_outline_rounded,
-            title: 'Nouvel avis reçu',
-            subtitle: '5 étoiles',
-            time: 'Hier',
-          ),
-          Divider(),
-          _ActivityRow(
-            icon: Icons.assignment_outlined,
-            title: 'Nouvelle opportunité',
-            subtitle: 'Construction villa',
-            time: 'Hier',
-          ),
-        ],
+      child: notifs.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Text(errorMessage(e), style: AppTextStyles.caption),
+        data: (items) {
+          if (items.isEmpty) {
+            return const Text('Aucune activité récente.',
+                style: AppTextStyles.caption);
+          }
+          final shown = items.take(3).toList();
+          return Column(
+            children: [
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0) const Divider(),
+                _ActivityRow(
+                  icon: Icons.notifications_none_rounded,
+                  title: shown[i].title,
+                  subtitle: shown[i].content,
+                  time: timeAgo(shown[i].createdAt),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }

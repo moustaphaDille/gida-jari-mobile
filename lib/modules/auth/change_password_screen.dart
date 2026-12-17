@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/network/api_exception.dart';
 import '../../features/auth/providers/auth_providers.dart';
+import '../../shared/widgets/app_snackbar.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -13,8 +14,7 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
       _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState
-    extends ConsumerState<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -38,7 +38,8 @@ class _ChangePasswordScreenState
       return;
     }
     if (newPassword.length < 8) {
-      _showMessage('Le nouveau mot de passe doit contenir 8 caractères minimum.');
+      _showMessage(
+          'Le nouveau mot de passe doit contenir 8 caractères minimum.');
       return;
     }
 
@@ -61,9 +62,7 @@ class _ChangePasswordScreenState
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackbar.success(context, message);
   }
 
   @override

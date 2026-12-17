@@ -9,6 +9,7 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../shared/models/user_profile.dart';
 import '../../../shared/widgets/gj_auth_scaffold.dart';
+import '../../../shared/widgets/app_snackbar.dart';
 
 /// Étape 2 — Envoi du code OTP.
 ///
@@ -65,9 +66,7 @@ class _OtpSendScreenState extends ConsumerState<OtpSendScreen> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackbar.error(context, message);
   }
 
   Future<void> _sendOtp() async {

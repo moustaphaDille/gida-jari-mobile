@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../features/auth/providers/auth_providers.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/models/user_profile.dart';
+import '../../../shared/widgets/app_snackbar.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -57,20 +58,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final route = switch (auth.profileType) {
       ProfileType.client => AppRoutes.clientDashboard,
       ProfileType.entrepriseBtp => AppRoutes.entrepriseDashboard,
+      ProfileType.ongInstitution => AppRoutes.ongDashboard,
+      ProfileType.fournisseurMateriaux => AppRoutes.fournisseurDashboard,
       ProfileType.artisan ||
-      ProfileType.architecteIngenieur ||
-      ProfileType.fournisseurMateriaux ||
-      ProfileType.ongInstitution =>
+      ProfileType.architecteIngenieur =>
         AppRoutes.professionalDashboard,
     };
 
+    AppSnackbar.success(context, 'Vous êtes connecté avec succès.');
     Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false);
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackbar.error(context, message);
   }
 
   @override
@@ -170,9 +170,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               focusedBorder: _border(AppColors.primaryBlue, 2),
             ),
           ),
-
           const SizedBox(height: AppSpacing.md),
-
           TextField(
             controller: _passwordController,
             obscureText: _obscurePassword,
@@ -200,7 +198,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               focusedBorder: _border(AppColors.primaryBlue, 2),
             ),
           ),
-
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -209,9 +206,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: const Text('Mot de passe oublié ?'),
             ),
           ),
-
           const SizedBox(height: AppSpacing.sm),
-
           FilledButton(
             onPressed: _isLoading ? null : _submit,
             style: FilledButton.styleFrom(
@@ -342,9 +337,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 //   }
 
 //   void _showError(String message) {
-//     ScaffoldMessenger.of(context)
-//       ..hideCurrentSnackBar()
-//       ..showSnackBar(SnackBar(content: Text(message)));
 //   }
 
 //   @override

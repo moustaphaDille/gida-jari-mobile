@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../features/auth/providers/auth_providers.dart';
 import '../../../shared/widgets/gj_auth_scaffold.dart';
+import '../../../shared/widgets/app_snackbar.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -98,9 +99,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackbar.error(context, message);
   }
 
   @override

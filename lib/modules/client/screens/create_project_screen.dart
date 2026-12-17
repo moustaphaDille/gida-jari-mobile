@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../providers/client_project_provider.dart';
+import '../../../shared/widgets/app_snackbar.dart';
 
 class CreateProjectScreen extends ConsumerStatefulWidget {
   const CreateProjectScreen({super.key});
@@ -66,18 +67,14 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage(error))),
-      );
+      AppSnackbar.error(context, errorMessage(error));
       return;
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Projet créé avec succès.')),
-    );
+    AppSnackbar.success(context, 'Projet créé avec succès.');
     Navigator.of(context).pop(true);
   }
 
@@ -107,8 +104,7 @@ class _CreateProjectScreenState extends ConsumerState<CreateProjectScreen> {
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
-        keyboardType:
-            maxLines > 1 ? TextInputType.multiline : keyboardType,
+        keyboardType: maxLines > 1 ? TextInputType.multiline : keyboardType,
         textInputAction:
             maxLines == 1 ? TextInputAction.next : TextInputAction.newline,
         decoration: InputDecoration(labelText: label),

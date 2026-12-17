@@ -5,7 +5,11 @@ import '../../app/routing/app_router.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/auth/providers/auth_providers.dart';
+import '../../features/auth/providers/session_provider.dart';
 import '../../features/profile/providers/profile_provider.dart';
+import '../../modules/partner/kyc/kyc_screen.dart';
+import '../../modules/partner/portfolio/portfolio_screen.dart';
+import '../models/user_profile.dart';
 
 /// Écran Paramètres, partagé par tous les dashboards.
 ///
@@ -50,10 +54,11 @@ class SettingsView extends ConsumerWidget {
 
     if (confirmed != true) return;
 
-    // 1. Efface tokens + userId + profileType du stockage sécurisé.
-    await ref.read(tokenStorageProvider).clear();
+    // 1. Efface tokens + userId + profileType du stockage sécurisé et vide
+    //    TOUTES les données en mémoire (projets, compte, notifications...).
+    await ref.read(sessionProvider.notifier).logout();
 
-    // 2. Vide les données en mémoire (profil du compte précédent).
+    // 2. Réinitialise l'état de l'écran de connexion.
     ref.invalidate(currentProfileProvider);
     ref.invalidate(loginProvider);
 
@@ -110,6 +115,22 @@ class SettingsView extends ConsumerWidget {
               title: 'Compléter mon profil',
               onTap: completeProfile,
             ),
+            _SettingsTile(
+              icon: Icons.verified_user_outlined,
+              title: 'Vérifier mes documents',
+              onTap: () => navigator.push(
+                MaterialPageRoute(builder: (_) => const KycPage()),
+              ),
+            ),
+            if (profile?.profileType == ProfileType.artisan ||
+                profile?.profileType == ProfileType.architecteIngenieur)
+              _SettingsTile(
+                icon: Icons.photo_library_outlined,
+                title: 'Portfolio',
+                onTap: () => navigator.push(
+                  MaterialPageRoute(builder: (_) => const PortfolioPage()),
+                ),
+              ),
             _SettingsTile(
               icon: Icons.lock_outline_rounded,
               title: 'Mot de passe',

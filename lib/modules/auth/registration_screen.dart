@@ -6,6 +6,7 @@ import '../../app/routing/app_router.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/models/user_profile.dart';
+import '../../shared/widgets/app_snackbar.dart';
 
 const _professions = [
   'Maçon',
@@ -163,29 +164,20 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       ProfileType.architecteIngenieur =>
         AppRoutes.professionalDashboard,
       ProfileType.entrepriseBtp => AppRoutes.entrepriseDashboard,
-      _ => AppRoutes.partnerDashboard,
+      ProfileType.ongInstitution => AppRoutes.ongDashboard,
+      ProfileType.fournisseurMateriaux => AppRoutes.fournisseurDashboard,
     };
     Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false);
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppSnackbar.error(context, message);
   }
 
   void _showTermsMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Veuillez accepter les conditions d’utilisation.',
-        ),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(AppSpacing.md),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-      ),
+    AppSnackbar.warning(
+      context,
+      'Veuillez accepter les conditions d’utilisation.',
     );
   }
 

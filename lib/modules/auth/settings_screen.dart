@@ -11,8 +11,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Paramètres')),
       body: SettingsView(
-        onViewProfile: () =>
-            Navigator.of(context).pushNamed(AppRoutes.profile),
+        onViewProfile: () => Navigator.of(context).pushNamed(AppRoutes.profile),
         onCompleteProfile: () =>
             Navigator.of(context).pushNamed(AppRoutes.completeProfile),
         onChangePassword: () =>

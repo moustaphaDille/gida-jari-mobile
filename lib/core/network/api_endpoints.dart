@@ -11,11 +11,39 @@ class ApiEndpoints {
   static const changePassword = '/api/auth/change-password';
   static const clientProjects = '/api/clients/projets';
   static const openProjects = '/api/projets/ouverts';
+  static const prestataires = '/api/prestataires';
+  static const openConversation = '/api/messagerie/conversations';
+  static const conversations = '/api/messagerie/conversations';
+
+  static String prestataire(String id) => '/api/prestataires/$id';
 
   static String publishClientProject(String projectId) =>
       '/api/clients/projets/$projectId/publier';
 
+  static String withdrawClientProject(String projectId) =>
+      '/api/clients/projets/$projectId/retirer';
+
   static String project(String projectId) => '/api/projets/$projectId';
+
+  // Compte connecté (nom, badges, score, notifications non lues...) — comme le web
+  static const compteMoi = '/api/compte/moi';
+  static const notifications = '/api/compte/notifications';
+  static const notificationsLues = '/api/compte/notifications/lues';
+
+  // Client : devis, jalons, propositions d'études
+  static String devisDuProjet(String projectId) => '/api/devis/projet/$projectId';
+  static String accepterDevis(String devisId) => '/api/devis/$devisId/accepter';
+  static String refuserDevis(String devisId) => '/api/devis/$devisId/refuser';
+  static String validerJalon(String jalonId) => '/api/clients/jalons/$jalonId/valider';
+  static String rejeterJalon(String jalonId) => '/api/clients/jalons/$jalonId/rejeter';
+  static const clientPropositions = '/api/clients/propositions';
+  static String deciderProposition(String id, String decision) =>
+      '/api/clients/propositions/$id/$decision';
+
+  // Professionnels (artisan, architecte/ingénieur)
+  static const missions = '/api/missions';
+  static const mesDevis = '/api/devis/mes-devis';
+  static const mesPropositions = '/api/experts/propositions/mes-propositions';
 
   // à implémenter plus tard
   static const forgotPassword = '/api/auth/forgot-password';

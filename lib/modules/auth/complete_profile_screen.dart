@@ -5,6 +5,7 @@ import '../../app/theme/app_theme.dart';
 import '../../core/network/api_exception.dart';
 import '../../features/profile/providers/profile_provider.dart';
 import '../../shared/models/user_profile.dart';
+import '../../shared/widgets/app_snackbar.dart';
 
 class CompleteProfileScreen extends ConsumerStatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -14,8 +15,7 @@ class CompleteProfileScreen extends ConsumerStatefulWidget {
       _CompleteProfileScreenState();
 }
 
-class _CompleteProfileScreenState
-    extends ConsumerState<CompleteProfileScreen> {
+class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final Map<String, TextEditingController> _controllers = {};
 
   static const _fields = <ProfileType, List<String>>{
@@ -90,9 +90,7 @@ class _CompleteProfileScreenState
       };
     }
     if (body.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Renseignez au moins un champ.')),
-      );
+      AppSnackbar.warning(context, 'Renseignez au moins un champ.');
       return;
     }
 
@@ -103,9 +101,7 @@ class _CompleteProfileScreenState
     if (!mounted) return;
     final result = ref.read(currentProfileProvider);
     if (result.hasError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage(result.error!))),
-      );
+      AppSnackbar.error(context, errorMessage(result.error!));
       return;
     }
     Navigator.of(context).pop();
