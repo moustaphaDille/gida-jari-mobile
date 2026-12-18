@@ -51,7 +51,7 @@ class ApiClient {
 
   Future<Map<String, dynamic>> patch(
     String path, {
-    Map<String, dynamic>? body,
+    Object? body,
     bool auth = false,
   }) async {
     return _asMap(await _request('PATCH', path, body: body ?? {}, auth: auth));
@@ -141,8 +141,9 @@ class ApiClient {
       if (token == null) throw _sessionExpired();
     }
 
-    final request = http.Request(method, Uri.parse('${ApiEndpoints.baseUrl}$path'))
-      ..headers['Accept'] = 'application/json';
+    final request =
+        http.Request(method, Uri.parse('${ApiEndpoints.baseUrl}$path'))
+          ..headers['Accept'] = 'application/json';
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
@@ -247,7 +248,8 @@ class ApiClient {
       return decoded;
     }
 
-    final json = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    final json =
+        decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
     throw ApiException(
       (json['message'] ?? 'Erreur ${response.statusCode}').toString(),
       code: json['erreur']?.toString(),

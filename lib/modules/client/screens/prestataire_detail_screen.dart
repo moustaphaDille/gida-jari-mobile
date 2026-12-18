@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../features/partner/services/partner_services.dart';
+import '../../../core/utils/json_utils.dart';
 import '../../../shared/widgets/partner_actions.dart';
 import '../models/prestataire_detail.dart';
 import '../providers/prestataire_provider.dart';
@@ -107,8 +108,7 @@ class _DetailContent extends ConsumerWidget {
               if (detail.tarifJournalierFcfa != null)
                 _InfoRow(
                     label: 'Tarif journalier',
-                    value:
-                        '${_formatNumber(detail.tarifJournalierFcfa!)} FCFA'),
+                    value: formatFcfa(detail.tarifJournalierFcfa!)),
               if (detail.effectif != null)
                 _InfoRow(
                     label: 'Effectif', value: '${detail.effectif} personne(s)'),
@@ -268,10 +268,6 @@ class _DetailContent extends ConsumerWidget {
 
   static String _badgeLabel(String value) =>
       value.replaceAll('_', ' ').toLowerCase();
-  static String _formatNumber(int value) => value.toString().replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (match) => ' ',
-      );
 }
 
 class _Section extends StatelessWidget {

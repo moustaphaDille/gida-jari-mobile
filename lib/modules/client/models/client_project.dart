@@ -93,7 +93,8 @@ class ClientProject {
   final int budgetFcfa;
   final bool published;
   final List<ProjectMilestone> milestones;
-  final String? status; // BROUILLON, PUBLIE, PRESTATAIRE_CHOISI, TERMINE, RETIRE
+  final String?
+      status; // BROUILLON, PUBLIE, PRESTATAIRE_CHOISI, TERMINE, RETIRE
   final String? delaiSouhaite;
   final String? clientName;
   final String? clientId;
@@ -106,7 +107,9 @@ class ClientProject {
       milestones.isEmpty ? 0 : validatedCount / milestones.length;
 
   factory ClientProject.fromJson(Map<String, dynamic> json) {
-    final jalons = jMapList(json['jalons']).map(ProjectMilestone.fromJson).toList()
+    final jalons = jMapList(json['jalons'])
+        .map(ProjectMilestone.fromJson)
+        .toList()
       ..sort((a, b) => a.order.compareTo(b.order));
     final place = jStr(json['localisation']).isNotEmpty
         ? jStr(json['localisation'])

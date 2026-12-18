@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/theme/app_colors.dart';
 import 'package:gida_jari_mobile/core/network/api_exception.dart';
+import 'package:gida_jari_mobile/core/utils/json_utils.dart';
 import 'package:gida_jari_mobile/features/partner/providers/partner_providers.dart';
 import 'package:gida_jari_mobile/modules/partner/btp/btp_screens.dart';
 import 'package:gida_jari_mobile/modules/partner/btp/devis_screens.dart';
@@ -146,7 +147,8 @@ class _BtpProjetsOuvertsPageState extends ConsumerState<BtpProjetsOuvertsPage> {
                       if (p['budgetEstimeFcfa'] != null)
                         PartnerChip(
                             icone: Icons.payments_outlined,
-                            texte: 'Budget ${p['budgetEstimeFcfa']} FCFA'),
+                            texte:
+                                'Budget ${formatFcfa(jInt(p['budgetEstimeFcfa']))}'),
                     ]),
                     if ('${p['description'] ?? ''}'.isNotEmpty) ...[
                       const SizedBox(height: 10),

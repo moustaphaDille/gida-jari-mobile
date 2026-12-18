@@ -68,7 +68,8 @@ class StatusChip extends StatelessWidget {
 }
 
 class DataErrorView extends StatelessWidget {
-  const DataErrorView({super.key, required this.message, required this.onRetry});
+  const DataErrorView(
+      {super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -81,7 +82,8 @@ class DataErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_outlined, size: 40, color: Color(0xFF64748B)),
+            const Icon(Icons.cloud_off_outlined,
+                size: 40, color: Color(0xFF64748B)),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
@@ -293,7 +295,8 @@ class ProjectViewCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: project.progress,
                     minHeight: 6,
-                    backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.10),
+                    backgroundColor:
+                        AppColors.primaryBlue.withValues(alpha: 0.10),
                     color: AppColors.successGreen,
                   ),
                 ),

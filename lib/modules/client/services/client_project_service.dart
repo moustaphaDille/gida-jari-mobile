@@ -70,7 +70,8 @@ class ClientProjectService {
   Future<Map<String, dynamic>> publishProject(String projectId) {
     final normalizedId = projectId.trim();
     if (normalizedId.isEmpty) {
-      throw ArgumentError.value(projectId, 'projectId', 'ne peut pas être vide');
+      throw ArgumentError.value(
+          projectId, 'projectId', 'ne peut pas être vide');
     }
     return _api.post(
       ApiEndpoints.publishClientProject(normalizedId),
@@ -86,7 +87,8 @@ class ClientProjectService {
   // --- Devis reçus --------------------------------------------------------------
 
   Future<List<QuoteView>> getQuotes(String projectId) async {
-    final items = await _api.getList(ApiEndpoints.devisDuProjet(projectId), auth: true);
+    final items =
+        await _api.getList(ApiEndpoints.devisDuProjet(projectId), auth: true);
     return jMapList(items).map(QuoteView.fromJson).toList();
   }
 
@@ -115,7 +117,8 @@ class ClientProjectService {
   // --- Propositions d'études ------------------------------------------------------
 
   Future<List<StudyProposal>> getProposals() async {
-    final items = await _api.getList(ApiEndpoints.clientPropositions, auth: true);
+    final items =
+        await _api.getList(ApiEndpoints.clientPropositions, auth: true);
     return jMapList(items).map(StudyProposal.fromJson).toList();
   }
 

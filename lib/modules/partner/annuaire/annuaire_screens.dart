@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/theme/app_colors.dart';
 import 'package:gida_jari_mobile/core/network/api_exception.dart';
+import 'package:gida_jari_mobile/core/utils/json_utils.dart';
 import 'package:gida_jari_mobile/features/partner/providers/partner_providers.dart';
 import 'package:gida_jari_mobile/modules/partner/messagerie/messagerie_screens.dart';
 import 'package:gida_jari_mobile/shared/widgets/partner_actions.dart';
@@ -172,7 +173,8 @@ class _ProfessionnelsState extends ConsumerState<_Professionnels> {
                 if (f['tarifJournalierFcfa'] != null)
                   PartnerChip(
                       icone: Icons.payments_outlined,
-                      texte: '${f['tarifJournalierFcfa']} FCFA / jour'),
+                      texte:
+                          '${formatFcfa(jInt(f['tarifJournalierFcfa']))} / jour'),
                 if (f['effectif'] != null)
                   PartnerChip(
                       icone: Icons.groups_outlined,
@@ -370,7 +372,7 @@ class _MateriauxState extends ConsumerState<_Materiaux> {
                                   fontWeight: FontWeight.w700, fontSize: 15)),
                         ),
                         Text(
-                            '${p['prixUnitaireFcfa'] ?? 0} FCFA / ${p['unite'] ?? ''}',
+                            '${formatFcfa(jInt(p['prixUnitaireFcfa']))} / ${p['unite'] ?? ''}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.primaryBlue)),

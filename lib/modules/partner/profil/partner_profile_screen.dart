@@ -72,6 +72,19 @@ List<_Champ> champsPour(ProfileType type) {
   }
 }
 
+List<_Champ> champsCommunsPour(ProfileType type) {
+  if (type != ProfileType.entrepriseBtp &&
+      type != ProfileType.fournisseurMateriaux) {
+    return const [];
+  }
+  return const [
+    _Champ('ville', 'Ville'),
+    _Champ('quartier', 'Quartier'),
+    _Champ('paysResidence', 'Pays de résidence'),
+    _Champ('photoUrl', 'Photo de profil', image: true),
+  ];
+}
+
 /// « Mon profil » : même contenu que la page web du profil partenaire.
 class PartnerProfilePage extends ConsumerStatefulWidget {
   const PartnerProfilePage({super.key, required this.profileType});
@@ -88,11 +101,15 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
   String? _error;
   String _kycLevel = '';
   final Map<String, TextEditingController> _ctrl = {};
+  final Map<String, String> _initialValues = {};
 
   @override
   void initState() {
     super.initState();
-    for (final c in champsPour(widget.profileType)) {
+    for (final c in [
+      ...champsPour(widget.profileType),
+      ...champsCommunsPour(widget.profileType),
+    ]) {
       _ctrl[c.cle] = TextEditingController();
     }
     _charger();
@@ -116,9 +133,12 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
       final data = await ref
           .read(profileServiceProvider)
           .getProfile(userId: userId, profileType: widget.profileType);
+      _initialValues.clear();
       for (final entry in _ctrl.entries) {
         final v = data.values[entry.key];
-        entry.value.text = v == null ? '' : '$v';
+        final value = v == null ? '' : '$v';
+        entry.value.text = value;
+        _initialValues[entry.key] = value;
       }
       if (!mounted) return;
       setState(() {
@@ -141,6 +161,7 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
 
   Future<void> _enregistrer() async {
     final champs = champsPour(widget.profileType);
+    final champsCommuns = champsCommunsPour(widget.profileType);
     final manquants = champs
         .where((c) => c.requis && _ctrl[c.cle]!.text.trim().isEmpty)
         .toList();
@@ -150,19 +171,49 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
       return;
     }
     final body = <String, dynamic>{};
+    final commonBody = <String, dynamic>{};
     for (final c in champs) {
       final t = _ctrl[c.cle]!.text.trim();
-      if (t.isEmpty) continue;
-      body[c.cle] = c.nombre ? (int.tryParse(t) ?? 0) : t;
+      if (t.isEmpty && t == (_initialValues[c.cle] ?? '')) continue;
+      if (c.nombre) {
+        if (t.isEmpty) continue;
+        final number = int.tryParse(t);
+        if (number == null) {
+          afficherAvertissement(
+              context, 'Valeur numérique invalide : ${c.libelle}.');
+          return;
+        }
+        body[c.cle] = number;
+      } else {
+        body[c.cle] = t;
+      }
+    }
+    for (final c in champsCommuns) {
+      final value = _ctrl[c.cle]!.text.trim();
+      if (value.isNotEmpty || value != (_initialValues[c.cle] ?? '')) {
+        commonBody[c.cle] = value;
+      }
+    }
+    if (body.isEmpty && commonBody.isEmpty) {
+      afficherAvertissement(context, 'Aucune modification à enregistrer.');
+      return;
     }
     setState(() => _saving = true);
     try {
-      await ref
-          .read(profileServiceProvider)
-          .completeProfile(profileType: widget.profileType, body: body);
+      await ref.read(profileServiceProvider).updateProfile(
+            profileType: widget.profileType,
+            profileFields: body,
+            commonFields: commonBody,
+          );
+      if (!mounted) return;
+      await _charger();
       if (!mounted) return;
       setState(() => _saving = false);
-      afficherSucces(context, 'Profil enregistré.');
+      if (_error == null) {
+        afficherSucces(context, 'Profil enregistré.');
+      } else {
+        afficherErreur(context, _error!);
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -174,6 +225,7 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final champs = champsPour(widget.profileType);
+    final champsCommuns = champsCommunsPour(widget.profileType);
     return RefreshIndicator(
       onRefresh: _charger,
       child: ListView(
@@ -198,6 +250,18 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
                   for (final c in champs) ...[
                     _champ(c),
                     const SizedBox(height: 12),
+                  ],
+                  if (champsCommuns.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    const Text(
+                      'Informations communes',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final c in champsCommuns) ...[
+                      _champ(c),
+                      const SizedBox(height: 12),
+                    ],
                   ],
                   FilledButton.icon(
                     onPressed: _saving ? null : _enregistrer,
@@ -307,9 +371,21 @@ class _PartnerProfilePageState extends ConsumerState<PartnerProfilePage> {
             }
           },
           icon: const Icon(Icons.image_outlined, size: 18),
-          label:
-              Text(ctrl.text.isEmpty ? 'Choisir le logo' : 'Changer le logo'),
+          label: Text(
+            ctrl.text.isEmpty
+                ? (c.cle == 'photoUrl'
+                    ? 'Ajouter une photo'
+                    : 'Choisir le logo')
+                : (c.cle == 'photoUrl'
+                    ? 'Changer la photo'
+                    : 'Changer le logo'),
+          ),
         ),
+        if (c.cle == 'photoUrl' && ctrl.text.isNotEmpty)
+          TextButton(
+            onPressed: () => setState(ctrl.clear),
+            child: const Text('Retirer la photo'),
+          ),
       ],
     );
   }

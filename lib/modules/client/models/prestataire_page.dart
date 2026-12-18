@@ -19,7 +19,10 @@ class PrestatairePage {
     final rawElements = json['elements'];
     return PrestatairePage(
       elements: rawElements is List
-          ? rawElements.whereType<Map<String, dynamic>>().map(Prestataire.fromJson).toList()
+          ? rawElements
+              .whereType<Map<String, dynamic>>()
+              .map(Prestataire.fromJson)
+              .toList()
           : const [],
       page: _int(json['page']),
       taille: _int(json['taille']),
@@ -28,5 +31,6 @@ class PrestatairePage {
     );
   }
 
-  static int _int(Object? value) => value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+  static int _int(Object? value) =>
+      value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 }

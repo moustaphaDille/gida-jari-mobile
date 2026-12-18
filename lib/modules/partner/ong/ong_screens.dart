@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/theme/app_colors.dart';
 import 'package:gida_jari_mobile/core/network/api_exception.dart';
+import 'package:gida_jari_mobile/core/utils/json_utils.dart';
 import 'package:gida_jari_mobile/features/partner/models/partner_models.dart';
 import 'package:gida_jari_mobile/features/partner/providers/partner_providers.dart';
 import 'package:gida_jari_mobile/modules/partner/profil/partner_profile_screen.dart';
@@ -470,7 +471,7 @@ class _OngCandidaturesScreenState extends ConsumerState<OngCandidaturesScreen> {
               const Text('Montant proposé',
                   style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
               const Spacer(),
-              Text('${c.montant} FCFA',
+              Text(formatFcfa(c.montant),
                   style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.primaryBlue)),

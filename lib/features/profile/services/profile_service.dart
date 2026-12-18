@@ -30,4 +30,35 @@ class ProfileService {
     );
     return UserProfileData.fromJson(json);
   }
+
+  Future<void> updateProfile({
+    required ProfileType profileType,
+    required Map<String, dynamic> profileFields,
+    required Map<String, dynamic> commonFields,
+    String? expertTariffGridJson,
+  }) async {
+    if (profileFields.isNotEmpty) {
+      await _api.patch(
+        ApiEndpoints.completeProfilePath(profileType),
+        body: profileFields,
+        auth: true,
+      );
+    }
+
+    if (commonFields.isNotEmpty) {
+      await _api.patch(
+        ApiEndpoints.profilCommun,
+        body: commonFields,
+        auth: true,
+      );
+    }
+
+    if (expertTariffGridJson != null) {
+      await _api.patch(
+        ApiEndpoints.grilleTarifaireExpert,
+        body: expertTariffGridJson,
+        auth: true,
+      );
+    }
+  }
 }

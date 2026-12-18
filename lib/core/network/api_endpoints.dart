@@ -29,13 +29,18 @@ class ApiEndpoints {
   static const compteMoi = '/api/compte/moi';
   static const notifications = '/api/compte/notifications';
   static const notificationsLues = '/api/compte/notifications/lues';
+  static const profilCommun = '/api/compte/profil-commun';
+  static const grilleTarifaireExpert = '/api/experts/grille-tarifaire';
 
   // Client : devis, jalons, propositions d'études
-  static String devisDuProjet(String projectId) => '/api/devis/projet/$projectId';
+  static String devisDuProjet(String projectId) =>
+      '/api/devis/projet/$projectId';
   static String accepterDevis(String devisId) => '/api/devis/$devisId/accepter';
   static String refuserDevis(String devisId) => '/api/devis/$devisId/refuser';
-  static String validerJalon(String jalonId) => '/api/clients/jalons/$jalonId/valider';
-  static String rejeterJalon(String jalonId) => '/api/clients/jalons/$jalonId/rejeter';
+  static String validerJalon(String jalonId) =>
+      '/api/clients/jalons/$jalonId/valider';
+  static String rejeterJalon(String jalonId) =>
+      '/api/clients/jalons/$jalonId/rejeter';
   static const clientPropositions = '/api/clients/propositions';
   static String deciderProposition(String id, String decision) =>
       '/api/clients/propositions/$id/$decision';

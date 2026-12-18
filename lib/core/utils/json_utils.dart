@@ -9,6 +9,45 @@ int jInt(Object? v) => v is num ? v.toInt() : int.tryParse(jStr(v)) ?? 0;
 double jDouble(Object? v) =>
     v is num ? v.toDouble() : double.tryParse(jStr(v)) ?? 0;
 
+double jProfileScore(Object? v) {
+  if (v is Map) {
+    const keys = [
+      'profileScore',
+      'profileCompletion',
+      'profileCompletionPercentage',
+      'profileCompleteness',
+      'completionPercentage',
+      'completion',
+      'completionRate',
+      'completionScore',
+      'scoreCompletion',
+      'tauxCompletion',
+      'tauxCompletude',
+      'pourcentageCompletion',
+      'profilCompletion',
+      'profilCompleteness',
+      'score',
+    ];
+    for (final key in keys) {
+      if (v.containsKey(key)) {
+        final score = jProfileScore(v[key]);
+        if (score > 0) return score;
+      }
+    }
+    for (final value in v.values) {
+      if (value is Map) {
+        final score = jProfileScore(value);
+        if (score > 0) return score;
+      }
+    }
+  }
+  final text = jStr(v).replaceAll('%', '').trim();
+  var score = double.tryParse(text) ?? 0;
+  if (!score.isFinite) score = 0;
+  if (score >= 0 && score <= 1) score *= 100;
+  return score.clamp(0, 100).toDouble();
+}
+
 bool jBool(Object? v) => v == true || v?.toString().toLowerCase() == 'true';
 
 DateTime? jDate(Object? v) => DateTime.tryParse(jStr(v))?.toLocal();
@@ -31,8 +70,13 @@ String jPersonName(Object? user) {
   return jStr(m['nomAffiche'] ?? m['raisonSociale'] ?? m['nomEntreprise']);
 }
 
-String formatFcfa(num amount) =>
-    '${NumberFormat.decimalPattern('fr_FR').format(amount)} FCFA';
+String formatFcfa(num amount) {
+  final formatted = NumberFormat.decimalPattern('fr_FR')
+      .format(amount)
+      .replaceAll('\u00a0', ' ')
+      .replaceAll('\u202f', ' ');
+  return '$formatted FCFA';
+}
 
 String formatDate(DateTime? date) =>
     date == null ? '' : DateFormat('dd/MM/yyyy').format(date);
@@ -73,6 +117,12 @@ String libelleStatut(String? statut) {
       return 'Validé';
     case 'REJETE':
       return 'Rejeté';
+    case 'APPROUVE':
+      return 'Approuvé';
+    case 'APPROUVEE':
+      return 'Approuvée';
+    case 'EN_ATTENTE':
+      return 'En attente';
     case 'LITIGE':
       return 'Litige';
     case 'ANNULE':

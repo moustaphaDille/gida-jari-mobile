@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/theme/app_colors.dart';
 import 'package:gida_jari_mobile/core/network/api_exception.dart';
+import 'package:gida_jari_mobile/core/utils/json_utils.dart';
 import 'package:gida_jari_mobile/features/partner/providers/partner_providers.dart';
 import 'package:gida_jari_mobile/shared/widgets/partner_widgets.dart';
 
@@ -115,7 +116,7 @@ class _BtpDevisPageState extends ConsumerState<BtpDevisPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                        '${d['montantTotalFcfa'] ?? 0} FCFA · ${d['delai'] ?? ''}',
+                        '${formatFcfa(jInt(d['montantTotalFcfa']))} · ${d['delai'] ?? ''}',
                         style: const TextStyle(color: Color(0xFF475569))),
                     const SizedBox(height: 10),
                     Wrap(
@@ -419,7 +420,7 @@ class _DevisFormScreenState extends ConsumerState<DevisFormScreen> {
                       const Text('Total du devis',
                           style: TextStyle(
                               fontSize: 12, color: Color(0xFF64748B))),
-                      Text('$_total FCFA',
+                      Text(formatFcfa(_total),
                           style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 18,

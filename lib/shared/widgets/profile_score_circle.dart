@@ -33,7 +33,8 @@ class ProfileScoreCircle extends StatelessWidget {
             child: Center(
               child: Text(
                 '${(value * 100).round()}%',
-                style: AppTextStyles.h2.copyWith(color: _color, fontSize: size * 0.24),
+                style: AppTextStyles.h2
+                    .copyWith(color: _color, fontSize: size * 0.24),
               ),
             ),
           ),

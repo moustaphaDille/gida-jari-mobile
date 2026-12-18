@@ -9,7 +9,6 @@ import '../../../shared/widgets/app_snackbar.dart';
 
 class PrestataireSearchScreen extends ConsumerStatefulWidget {
   const PrestataireSearchScreen({super.key});
-
   @override
   ConsumerState<PrestataireSearchScreen> createState() =>
       _PrestataireSearchScreenState();

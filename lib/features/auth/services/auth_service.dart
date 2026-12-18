@@ -22,7 +22,8 @@ class AuthService {
   }
 
   Future<VerifyOtpResponse> verifyOtp(VerifyOtpRequest request) async {
-    final json = await _api.post(ApiEndpoints.verifyOtp, body: request.toJson());
+    final json =
+        await _api.post(ApiEndpoints.verifyOtp, body: request.toJson());
     return VerifyOtpResponse.fromJson(json);
   }
 

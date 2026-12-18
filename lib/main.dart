@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/theme/app_theme.dart';
 import 'app/routing/app_router.dart';
 
-
 void main() {
   runApp(const ProviderScope(child: GidaJariApp()));
 }

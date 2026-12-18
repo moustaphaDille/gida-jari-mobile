@@ -13,13 +13,26 @@ String statutLibelle(String statut) {
     'ANNULE': 'Annulé',
     'SOUMISE': 'Envoyée',
     'EN_EVALUATION': 'En évaluation',
+    'EN_ATTENTE': 'En attente',
+    'APPROUVE': 'Approuvé',
+    'APPROUVEE': 'Approuvée',
+    'REJETE': 'Rejeté',
     'RETENUE': 'Retenue',
     'REJETEE': 'Non retenue',
     'EN_COURS': 'En cours',
     'TERMINE': 'Terminé',
     'EN_RECLAMATION': 'En réclamation',
   };
-  return libelles[statut] ?? statut;
+  final libelle = libelles[statut];
+  if (libelle != null) return libelle;
+  if (statut.isEmpty) return '';
+  final readable = statut
+      .toLowerCase()
+      .replaceAll('_', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (readable.isEmpty) return '';
+  return readable[0].toUpperCase() + readable.substring(1);
 }
 
 Color statutCouleur(String statut) {

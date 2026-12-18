@@ -29,7 +29,10 @@ class KpiCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6, offset: const Offset(0, 2)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 6,
+              offset: const Offset(0, 2)),
         ],
       ),
       child: Column(
@@ -74,7 +77,8 @@ class AvailabilitySelector extends StatelessWidget {
             color: selected ? status.color : AppColors.textSecondary,
             fontWeight: selected ? FontWeight.bold : FontWeight.normal,
           ),
-          side: BorderSide(color: selected ? status.color : AppColors.borderNeutral),
+          side: BorderSide(
+              color: selected ? status.color : AppColors.borderNeutral),
           avatar: CircleAvatar(backgroundColor: status.color, radius: 6),
         );
       }).toList(),
@@ -139,7 +143,8 @@ class QuickActionButton extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(color: color, fontWeight: FontWeight.w600),
+              style: AppTextStyles.caption
+                  .copyWith(color: color, fontWeight: FontWeight.w600),
             ),
           ],
         ),

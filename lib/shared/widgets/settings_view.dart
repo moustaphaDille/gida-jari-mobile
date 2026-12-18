@@ -77,8 +77,8 @@ class SettingsView extends ConsumerWidget {
         onViewProfile ?? () => navigator.pushNamed(AppRoutes.profile);
     final completeProfile = onCompleteProfile ??
         () => navigator.pushNamed(AppRoutes.completeProfile);
-    final changePassword = onChangePassword ??
-        () => navigator.pushNamed(AppRoutes.changePassword);
+    final changePassword =
+        onChangePassword ?? () => navigator.pushNamed(AppRoutes.changePassword);
 
     // En chargement ou en erreur : name == null, et on affiche la ligne
     // "Mon profil" à la place de l'en-tête. Les réglages restent utilisables.
@@ -101,7 +101,6 @@ class SettingsView extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-
         _SettingsCard(
           children: [
             if (name == null)
@@ -138,9 +137,7 @@ class SettingsView extends ConsumerWidget {
             ),
           ],
         ),
-
         const SizedBox(height: AppSpacing.md),
-
         _SettingsCard(
           children: [
             _SettingsTile(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../app/routing/app_router.dart';
 import '../../features/profile/providers/profile_provider.dart';
 import '../../shared/widgets/profile_details_view.dart';

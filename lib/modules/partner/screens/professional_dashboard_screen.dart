@@ -13,7 +13,6 @@ import '../../../features/partner/providers/partner_providers.dart';
 import '../../client/providers/client_project_provider.dart';
 import '../../client/screens/notifications_screen.dart';
 import '../../client/screens/open_projects_screen.dart';
-import '../../client/screens/project_detail_screen.dart';
 import '../messagerie/messagerie_screens.dart';
 
 class ProfessionalDashboardScreen extends ConsumerStatefulWidget {
@@ -77,9 +76,6 @@ class _ProfessionalDashboardScreenState
     );
   }
 
-  // ===========================================================================
-  // ACCUEIL
-  // ===========================================================================
 
   Widget _buildHome() {
     return CustomScrollView(
@@ -98,29 +94,29 @@ class _ProfessionalDashboardScreenState
                 const SizedBox(height: AppSpacing.lg),
                 _buildAvailabilityCard(),
                 const SizedBox(height: AppSpacing.lg),
-                _buildProfileScore(),
+                //_buildProfileScore(),
                 const SizedBox(height: AppSpacing.lg),
                 _buildStatistics(),
                 const SizedBox(height: AppSpacing.lg),
                 _buildSectionHeader(
-                  title: 'Opportunités près de vous',
+                  title: 'Projets ouverts',
                   action: 'Voir tout',
                   onPressed: () => setState(() => _currentIndex = 1),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ..._buildOpportunities(),
                 const SizedBox(height: AppSpacing.lg),
-                _buildSectionHeader(
-                  title: 'Votre activité',
-                  action: 'Voir le profil',
-                  onPressed: () {
-                    setState(() {
-                      _currentIndex = 3;
-                    });
-                  },
-                ),
+                // _buildSectionHeader(
+                //   title: 'Votre activité',
+                //   action: 'Voir le profil',
+                //   onPressed: () {
+                //     setState(() {
+                //       _currentIndex = 3;
+                //     });
+                //   },
+                // ),
                 const SizedBox(height: AppSpacing.sm),
-                _buildActivityCard(),
+                //_buildActivityCard(),
               ],
             ),
           ),
@@ -255,66 +251,66 @@ class _ProfessionalDashboardScreenState
   // SCORE PROFIL
   // ===========================================================================
 
-  Widget _buildProfileScore() {
-    final compte = ref.watch(compteProvider).asData?.value;
-    final score = (compte?.profileScore ?? 0).clamp(0, 100).toDouble();
-    final pct = score.round();
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.completeProfile),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.borderNeutral),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 72,
-              height: 72,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: score / 100,
-                    strokeWidth: 7,
-                    backgroundColor:
-                        AppColors.primaryBlue.withValues(alpha: 0.10),
-                    valueColor:
-                        const AlwaysStoppedAnimation(AppColors.primaryBlue),
-                  ),
-                  Text(
-                    '$pct%',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Profil complété à $pct %',
-                      style: AppTextStyles.labelStrong),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Complétez votre profil et votre vérification pour gagner la confiance des clients.',
-                    style: AppTextStyles.caption,
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded,
-                color: AppColors.primaryBlue),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildProfileScore() {
+  //   final compte = ref.watch(compteProvider).asData?.value;
+  //   final score = (compte?.profileScore ?? 0).clamp(0, 100).toDouble();
+  //   final pct = score.round();
+  //   return InkWell(
+  //     borderRadius: BorderRadius.circular(AppRadius.lg),
+  //     onTap: () => Navigator.of(context).pushNamed(AppRoutes.completeProfile),
+  //     child: Container(
+  //       padding: const EdgeInsets.all(AppSpacing.md),
+  //       decoration: BoxDecoration(
+  //         color: Colors.white,
+  //         borderRadius: BorderRadius.circular(AppRadius.lg),
+  //         border: Border.all(color: AppColors.borderNeutral),
+  //       ),
+  //       child: Row(
+  //         children: [
+  //           SizedBox(
+  //             width: 72,
+  //             height: 72,
+  //             child: Stack(
+  //               alignment: Alignment.center,
+  //               children: [
+  //                 CircularProgressIndicator(
+  //                   value: score / 100,
+  //                   strokeWidth: 7,
+  //                   backgroundColor:
+  //                       AppColors.primaryBlue.withValues(alpha: 0.10),
+  //                   valueColor:
+  //                       const AlwaysStoppedAnimation(AppColors.primaryBlue),
+  //                 ),
+  //                 Text(
+  //                   '$pct%',
+  //                   style: const TextStyle(
+  //                       fontWeight: FontWeight.bold, fontSize: 16),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           const SizedBox(width: AppSpacing.md),
+  //           Expanded(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Text('Profil complété à $pct %',
+  //                     style: AppTextStyles.labelStrong),
+  //                 const SizedBox(height: 4),
+  //                 const Text(
+  //                   'Complétez votre profil et votre vérification pour gagner la confiance des clients.',
+  //                   style: AppTextStyles.caption,
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           const Icon(Icons.chevron_right_rounded,
+  //               color: AppColors.primaryBlue),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   // ===========================================================================
   // STATISTIQUES

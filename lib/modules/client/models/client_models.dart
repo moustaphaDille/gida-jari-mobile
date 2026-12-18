@@ -35,6 +35,18 @@ class Compte {
   }
 
   factory Compte.fromJson(Map<String, dynamic> json) {
+    final extractedScore = jProfileScore(json);
+    final fallbackFields = [
+      json['nom'],
+      json['phone'],
+      json['email'],
+      json['kycLevel'],
+    ];
+    final fallbackFilled = fallbackFields
+        .where((value) => value != null && value.toString().trim().isNotEmpty)
+        .length;
+    final profileScore =
+        extractedScore > 0 ? extractedScore : fallbackFilled * 25.0;
     return Compte(
       id: jStr(json['id']),
       profileType: jStr(json['profileType']),
@@ -43,7 +55,7 @@ class Compte {
       email: jStr(json['email']),
       kycLevel: jStr(json['kycLevel']),
       walletBalance: jInt(json['walletBalance']),
-      profileScore: jDouble(json['profileScore']),
+      profileScore: profileScore,
       unreadNotifications: jInt(json['notificationsNonLues']),
       unreadMessages: jInt(json['messagesNonLus']),
       badges: (json['badges'] as List?)?.map((e) => e.toString()).toList() ??

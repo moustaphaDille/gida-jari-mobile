@@ -14,7 +14,8 @@ class PrestataireService {
     int taille = 20,
   }) async {
     final query = filters.toQueryParameters(page: page, taille: taille);
-    final path = Uri(path: ApiEndpoints.prestataires, queryParameters: query).toString();
+    final path =
+        Uri(path: ApiEndpoints.prestataires, queryParameters: query).toString();
     final json = await _api.get(path, auth: true);
     return PrestatairePage.fromJson(json);
   }

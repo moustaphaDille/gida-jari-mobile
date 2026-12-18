@@ -79,10 +79,12 @@ class _BrandHeader extends StatelessWidget {
             color: AppColors.primaryBlue,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Icon(Icons.construction_rounded, color: Colors.white, size: 18),
+          child: const Icon(Icons.construction_rounded,
+              color: Colors.white, size: 18),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Text('Gida Jari', style: AppTextStyles.h3.copyWith(color: AppColors.primaryBlue)),
+        Text('Gida Jari',
+            style: AppTextStyles.h3.copyWith(color: AppColors.primaryBlue)),
       ],
     );
   }
@@ -107,7 +109,8 @@ class AuthIconAvatar extends StatelessWidget {
       child: Container(
         width: 64,
         height: 64,
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(
+            color: background, borderRadius: BorderRadius.circular(18)),
         child: Icon(icon, color: iconColor, size: 30),
       ),
     );
@@ -119,7 +122,8 @@ class AuthTitleBlock extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const AuthTitleBlock({super.key, required this.title, required this.subtitle});
+  const AuthTitleBlock(
+      {super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +135,8 @@ class AuthTitleBlock extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: AppTextStyles.bodyRegular.copyWith(color: AppColors.textSecondary),
+          style: AppTextStyles.bodyRegular
+              .copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg),
       ],

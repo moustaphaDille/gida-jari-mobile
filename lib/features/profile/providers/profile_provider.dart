@@ -35,14 +35,24 @@ class CurrentProfileNotifier extends AsyncNotifier<UserProfileData> {
   Future<void> complete({
     required ProfileType profileType,
     required Map<String, dynamic> body,
+    Map<String, dynamic> commonFields = const {},
+    String? expertTariffGridJson,
   }) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(profileServiceProvider).completeProfile(
-            profileType: profileType,
-            body: body,
-          ),
-    );
+    final service = ref.read(profileServiceProvider);
+    state = await AsyncValue.guard(() async {
+      if (commonFields.isEmpty && expertTariffGridJson == null) {
+        return service.completeProfile(profileType: profileType, body: body);
+      }
+
+      await service.updateProfile(
+        profileType: profileType,
+        profileFields: body,
+        commonFields: commonFields,
+        expertTariffGridJson: expertTariffGridJson,
+      );
+      return build();
+    });
   }
 }
 

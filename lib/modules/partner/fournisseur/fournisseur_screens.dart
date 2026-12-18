@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gida_jari_mobile/app/theme/app_colors.dart';
 import 'package:gida_jari_mobile/core/network/api_exception.dart';
+import 'package:gida_jari_mobile/core/utils/json_utils.dart';
 import 'package:gida_jari_mobile/features/auth/providers/auth_providers.dart';
 import 'package:gida_jari_mobile/features/partner/models/partner_models.dart';
 import 'package:gida_jari_mobile/features/partner/providers/partner_providers.dart';
@@ -349,7 +350,7 @@ class _FournisseurCataloguePageState
                     Row(
                       children: [
                         Text(
-                            '${p.prix} FCFA / ${p.unite.isEmpty ? 'unité' : p.unite}',
+                            '${formatFcfa(p.prix)} / ${p.unite.isEmpty ? 'unité' : p.unite}',
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.primaryBlue)),

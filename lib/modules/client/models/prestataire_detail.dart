@@ -20,15 +20,19 @@ class PrestataireDetail {
   factory PrestataireDetail.fromJson(Map<String, dynamic> json) {
     final carteJson = json['carte'];
     return PrestataireDetail(
-      carte: Prestataire.fromJson(carteJson is Map<String, dynamic> ? carteJson : json),
+      carte: Prestataire.fromJson(
+          carteJson is Map<String, dynamic> ? carteJson : json),
       presentation: _stringOrNull(json['presentation']),
       tarifJournalierFcfa: _intOrNull(json['tarifJournalierFcfa']),
       effectif: _intOrNull(json['effectif']),
-      vitrine: json['vitrine'] is List ? json['vitrine'] as List<dynamic> : const [],
+      vitrine:
+          json['vitrine'] is List ? json['vitrine'] as List<dynamic> : const [],
       avis: json['avis'] is List ? json['avis'] as List<dynamic> : const [],
     );
   }
 
-  static String? _stringOrNull(Object? value) => value == null || '$value'.trim().isEmpty ? null : '$value';
-  static int? _intOrNull(Object? value) => value is num ? value.toInt() : int.tryParse('$value');
+  static String? _stringOrNull(Object? value) =>
+      value == null || '$value'.trim().isEmpty ? null : '$value';
+  static int? _intOrNull(Object? value) =>
+      value is num ? value.toInt() : int.tryParse('$value');
 }

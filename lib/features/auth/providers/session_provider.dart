@@ -7,7 +7,8 @@ class SessionNotifier extends AsyncNotifier<bool> {
   // Au démarrage : connecté = on a un refresh token en stockage
   @override
   Future<bool> build() async {
-    final refreshToken = await ref.read(tokenStorageProvider).readRefreshToken();
+    final refreshToken =
+        await ref.read(tokenStorageProvider).readRefreshToken();
     return refreshToken != null;
   }
 

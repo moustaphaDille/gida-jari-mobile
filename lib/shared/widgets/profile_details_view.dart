@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_theme.dart';
+import '../../core/network/api_endpoints.dart';
 import '../../features/profile/models/user_profile_data.dart';
 import '../models/user_profile.dart';
 
@@ -43,6 +44,7 @@ class ProfileDetailsView extends StatelessWidget {
         _ProfileHeader(
           name: displayName,
           initials: initials.isEmpty ? '?' : initials,
+          photoUrl: _photoUrl(_value('photoUrl')),
           role: profile.displayRole,
           accent: accent,
         ),
@@ -76,6 +78,21 @@ class ProfileDetailsView extends StatelessWidget {
               icon: Icons.location_on_outlined,
               label: 'Adresse',
               value: _value('adresse'),
+            ),
+            _InfoTile(
+              icon: Icons.location_city_outlined,
+              label: 'Ville',
+              value: _value('ville'),
+            ),
+            _InfoTile(
+              icon: Icons.map_outlined,
+              label: 'Quartier',
+              value: _value('quartier'),
+            ),
+            _InfoTile(
+              icon: Icons.public_outlined,
+              label: 'Pays de résidence',
+              value: _value('paysResidence'),
             ),
           ],
         ),
@@ -137,6 +154,7 @@ class ProfileDetailsView extends StatelessWidget {
           (Icons.map_outlined, 'Zone d’intervention', 'zoneIntervention'),
           (Icons.payments_outlined, 'Tarif journalier', 'tarifJournalierFcfa'),
           (Icons.event_available_outlined, 'Disponibilité', 'disponibilite'),
+          (Icons.workspace_premium_outlined, 'Badge', 'badge'),
         ],
       ProfileType.architecteIngenieur => [
           (Icons.architecture_outlined, 'Spécialité', 'specialite'),
@@ -145,6 +163,11 @@ class ProfileDetailsView extends StatelessWidget {
             Icons.verified_outlined,
             'Agrément ministériel',
             'agrementMinisteriel'
+          ),
+          (
+            Icons.payments_outlined,
+            'Grille tarifaire (JSON)',
+            'grilleTarifaireJson'
           ),
         ],
       ProfileType.entrepriseBtp => [
@@ -163,6 +186,11 @@ class ProfileDetailsView extends StatelessWidget {
             'Zones de livraison',
             'zonesLivraison'
           ),
+          (
+            Icons.receipt_long_outlined,
+            'Frais de livraison',
+            'fraisLivraisonFcfa'
+          ),
         ],
       ProfileType.ongInstitution => [
           (Icons.account_balance_outlined, 'Raison sociale', 'raisonSociale'),
@@ -178,16 +206,24 @@ class ProfileDetailsView extends StatelessWidget {
   }
 }
 
+String? _photoUrl(String? value) {
+  if (value == null || value.isEmpty) return null;
+  if (Uri.tryParse(value)?.hasScheme == true) return value;
+  return '${ApiEndpoints.baseUrl}$value';
+}
+
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.name,
     required this.initials,
+    required this.photoUrl,
     required this.role,
     required this.accent,
   });
 
   final String name;
   final String initials;
+  final String? photoUrl;
   final String role;
   final Color accent;
 
@@ -201,18 +237,7 @@ class _ProfileHeader extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 34,
-              backgroundColor: accent,
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+            _avatar(),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -232,6 +257,33 @@ class _ProfileHeader extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _avatar() {
+    Widget fallback() => CircleAvatar(
+          radius: 34,
+          backgroundColor: accent,
+          child: Text(
+            initials,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+
+    final url = photoUrl;
+    if (url == null) return fallback();
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: 68,
+        height: 68,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback(),
       ),
     );
   }

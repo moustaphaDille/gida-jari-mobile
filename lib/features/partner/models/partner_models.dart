@@ -61,13 +61,40 @@ class Candidature {
 
   factory Candidature.fromJson(Map<String, dynamic> j) {
     final appel = j['appelOffre'];
-    final cand = j['candidat'];
+    final cand = j['candidat'] is Map
+        ? j['candidat']
+        : j['entrepriseCandidate'] is Map
+            ? j['entrepriseCandidate']
+            : j['entreprise'];
+    String candidatName = '';
+    if (cand is Map) {
+      final entreprise = cand['entreprise'];
+      final map = entreprise is Map
+          ? Map<String, dynamic>.from(entreprise)
+          : Map<String, dynamic>.from(cand);
+      candidatName = _s(map['raisonSociale']).trim();
+      if (candidatName.isEmpty) {
+        candidatName = _s(map['nomEntreprise']).trim();
+      }
+      if (candidatName.isEmpty) {
+        candidatName = _s(map['nomAffiche']).trim();
+      }
+      if (candidatName.isEmpty) {
+        candidatName = [_s(map['prenom']), _s(map['nom'])]
+            .where((part) => part.trim().isNotEmpty)
+            .join(' ')
+            .trim();
+      }
+      if (candidatName.isEmpty) {
+        candidatName = _s(map['nom']).trim();
+      }
+    }
     return Candidature(
       id: _s(j['id']),
       candidatId: cand is Map ? _s(cand['id']) : '',
       appelId: appel is Map ? _s(appel['id']) : '',
       appelTitre: appel is Map ? _s(appel['titre']) : '',
-      candidat: cand is Map ? _s(cand['nom']) : '',
+      candidat: candidatName,
       montant: _i(j['montantPropositionFcfa']),
       proposition: _s(j['propositionTechnique']),
       statut: _s(j['statut']),
